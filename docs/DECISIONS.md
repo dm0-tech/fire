@@ -32,11 +32,15 @@ The operator is risk neutral with outside option zero. Expected rent is
 `B p(a*) - a*` in the baseline. It includes payment for baseline success, which
 keeps marginal alignment distinct from cost-effective procurement.
 
-## D6 — Baseline costs
+## D6 — Baseline costs and explicit bearers
 
-Financing cost, expected liability cost, and other real costs are zero in the
-solvable baseline and explicit fields in accounts. Working-capital shortage is
-a separate stress case.
+Financing cost, deadweight liability cost, other real costs (such as
+verification), upfront transfers, and outside failure side payments are zero in
+the solvable baseline and explicit fields in `sim/accounts.py`. Every real
+resource cost has a named bearer (`other_real_cost` is borne by the
+beneficiary) and every external side bet has an explicit `counterparty_payoff`,
+so private payoffs sum identically to social surplus across both baseline runs
+and stress probes. Working-capital shortage is a separate stress case.
 
 ## D7 — Fixed maintenance
 
@@ -51,10 +55,20 @@ intervals for real-world quantities.
 
 ## D9 — Delayed action
 
-For the one-window reward, effort whose physical effect begins next window has
-zero current marginal benefit and therefore is not purchased.
+The delay probe uses a minimal two-window horizon where effort paid in window 1
+affects only window 2 (`p_1 = p0`, `p_2 = p(a_1)`). A myopic window-1-only
+reward (`B_1 = 20, B_2 = 0`) induces zero effort, whereas a window-2 reward
+(`B_1 = 0, B_2 = 20`) spanning the lag induces effort `a*` for window 2 while
+leaving window 1 at `p0`.
 
 ## D10 — Insolvency
 
 A deposit below the promised success reward is reported as an insolvent offer.
 The baseline operator does not accept it as a credible funded contract.
+
+## D11 — Under-provision reward regime (`B < V`)
+
+In addition to the marginally aligned `B = V = 20` baseline, the experiment
+evaluates `B = 10 < V = 20` on identical shocks to expose both a nonzero
+private-planner effort gap and voluntary beneficiary participation relative to
+no intervention.

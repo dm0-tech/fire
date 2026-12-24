@@ -20,33 +20,71 @@ a* = min(A_max, max(0, log(B kappa (1 - p0)) / kappa)).
 
 The baseline assumes observable enforceable effort, credible settlement, no
 sabotage or hidden failure position, risk neutrality, known effectiveness, and
-adequate working capital. Values such as `V = B = 20`, `kappa = 1`, and
-`A_max = 5` are toy assumptions, not estimates.
+adequate working capital. Values such as `V = 20`, `B ∈ {20, 10}`, `kappa = 1`,
+and `A_max = 5` are toy assumptions, not estimates.
 
 ## Saved findings
 
 The predeclared run uses eight seeds and 5,000 common shocks per seed and
-baseline state. Its complete intervals and accounts are in
+baseline state, plus 5,000 common-shock draws (seed `101`) for the failure
+probes. Complete intervals and accounts are in
 [`results/phase1.json`](results/phase1.json).
 
-- As baseline success fell from `0.8` to `0.5` to `0.2`, chosen contract effort
-  rose from `1.386` to `2.303` to `2.773`.
-- With `B = V`, contract and planner effort agreed. Their modeled success
-  probability was `0.95`; observed mean success frequency was `0.94975`.
-- Against no intervention, observed common-shock success gains were `0.149425`,
-  `0.449`, and `0.748975` for baselines `0.8`, `0.5`, and `0.2`.
-- Against one unit of fixed maintenance, those gains were `0.02265`, `0.133225`,
-  and `0.2433`.
-- Every observed causal gap was within `0.0011` of its exact model-probability
-  gap, inside the predeclared `0.03` threshold.
-- Full escrow produced zero treasury default. Accounts reconciled transfers and
-  real costs without subtracting the reward twice.
-- Expected operator rent remained substantial: `17.614`, `16.697`, and
-  `16.227` as baseline success fell. Matching marginal conditions did not make
-  procurement rent-free.
-- Ineffective action, shirking, quote manipulation, adverse exposure, capacity
-  exhaustion, commitment withdrawal, delay, underfunding, and working-capital
-  shortage all remained visible in their declared probes.
+- **Aligned reward (`B = V = 20`):** as baseline success fell from `0.8` to
+  `0.5` to `0.2`, chosen contract effort rose from `1.386` to `2.303` to
+  `2.773`, matching planner effort (`gap = 0`). Modeled success probability was
+  `0.95`; observed mean success frequency was `0.94975`.
+- **Common-shock gains (`B = 20`):** observed success gains over no
+  intervention were `0.149425`, `0.449`, and `0.748975` for baselines `0.8`,
+  `0.5`, and `0.2`. Gains over one unit of fixed maintenance were `0.02265`,
+  `0.133225`, and `0.2433`.
+- **Rent and beneficiary participation (`B = 20`):** expected operator rent was
+  `17.614`, `16.697`, and `16.227` as baseline success fell. Because the gross
+  reward transfers `V` on success, beneficiary payoff was `0.0` in every state
+  — strictly below the `none` baseline (`16.007`, `10.015`, `4.016`). Matching
+  marginal conditions did not satisfy voluntary beneficiary participation.
+- **Under-provision regime (`B = 10 < V = 20`):** private effort fell below the
+  planner by `-0.693` (`log 2`) at every baseline, targeting `p = 0.90` instead
+  of `0.95` (at `p0 = 0.8`, contract effort `0.693` was below fixed maintenance
+  `1.0`, yielding a `-0.0266` success difference vs. fixed maintenance). In
+  exchange, beneficiary mean payoff rose to `9.005`, yielding a strict net gain
+  of `+4.990` over `none` when baseline reliability was poor (`p0 = 0.2`), while
+  still losing at `p0 = 0.5` (`-1.010`) and `p0 = 0.8` (`-7.002`).
+- **Calibration and solvency:** every observed causal gap across both reward
+  regimes was within `0.0011` of its exact model-probability gap (inside the
+  predeclared `0.03` threshold). Full escrow produced zero treasury default,
+  and all four-actor accounts (`beneficiary`, `operator`, `treasury`, and
+  external `counterparty`) reconciled transfers and real costs without double
+  counting.
+- **Visible failure probes (all reconciled):**
+  - *Ineffective action (`kappa = 0`):* chosen effort is `0.0`; forced spending
+    of `2.0` reduces mean social surplus from `4.0` to `2.0` with no success
+    gain.
+  - *Strategic shirking:* under an upfront reimbursement contract (`a*` paid
+    unconditionally), shirking raises operator mean profit from `0.0` to
+    `2.773` while cutting realized success from `0.9536` to `0.20` and costing
+    `12.299` in social surplus (even though the promised-action forecast stays
+    `0.95`); by contrast, under the pure outcome-contingent `B = 20` contract,
+    shirking cuts operator mean profit from `16.299` to `4.0`.
+  - *Quote manipulation:* a reporter paid for optimism reports `1.0` while a
+    proper Brier-scored reporter reports `0.2`, with physical success and all
+    oracle forecasts unchanged at `0.2`.
+  - *Adverse exposure:* an outside failure payout of `25.0` drives optimal
+    effort to `0.0`, lifting operator mean payoff to `24.0` (counterparty
+    `-20.0`) while collapsing social surplus to `4.0`.
+  - *Capacity exhaustion (`A_max = 0.5`):* effort binds at `0.5`, attaining
+    `0.5148` modeled probability (`0.505` realized) against the `0.95` target.
+  - *Commitment failure:* withdrawing escrow after seeing the `0.95` committed
+    forecast drops effort from `2.773` to `0.0` and mean social surplus from
+    `16.299` to `4.0`.
+  - *Two-window delay:* when window-1 effort affects only window 2, a myopic
+    window-1 reward (`B_1 = 20, B_2 = 0`) induces `0.0` effort (`0.1996`
+    window-2 success), whereas a lag-spanning window-2 reward (`B_1 = 0, B_2 =
+    20`) induces `2.773` effort and lifts window-2 success to `0.9498` while
+    leaving window 1 at `0.20`.
+  - *Funding and participation stress:* an underfunded deposit (`15.0 < 20.0`)
+    is rejected (`hypothetical_success_default = 5.0`), and working capital of
+    `0.5` caps effort at `0.5` (mean social surplus `9.6`).
 
 These findings pass the scoped phase-1 checks under the model assumptions.
 

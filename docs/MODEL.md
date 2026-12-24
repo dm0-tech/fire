@@ -72,9 +72,13 @@ For `kappa = 0`, action is ineffective and the optimum is zero. At an interior
 optimum, `p(a*) = 1 - 1/(B kappa)`.
 
 The planner replaces `B` with service value `V`. Thus `B = V` aligns marginal
-conditions in this baseline. It does not procure effort at minimum rent:
-operator rent is `B p(a*) - a*` above the zero outside option and includes the
-reward attributable to baseline success.
+conditions in this baseline, but it does not procure effort at minimum rent or
+satisfy voluntary beneficiary participation: operator rent is `B p(a*) - a*`
+above the zero outside option and includes the reward attributable to baseline
+success, leaving the beneficiary with payoff `0` in both states when `B = V`,
+strictly below the `V p0` expected payoff of no intervention. Lowering `B`
+below `V` creates a trade-off between private under-provision (`a*(B) < a*(V)`)
+and positive beneficiary payoff `(V - B) p(a*)`.
 
 Acceptance requires maximized expected payoff to meet the outside option.
 Working capital restricts feasible paid effort even if physical capacity is
@@ -92,10 +96,25 @@ of these oracle probabilities.
 
 ## Accounting
 
-Before settlement, treasury cash and escrow liability both equal the amount
-actually deposited. A solvent contract deposits the full promised `B`.
-Success causes a payment to the operator; failure returns the deposit to the
-beneficiary. Default is the unpaid portion of a promised success payment.
+Before settlement, treasury cash equals the amount actually deposited and
+escrow liability equals the promised reward `B`. A solvent contract deposits
+the full promised `B`. Success causes a payment to the operator; failure
+returns the deposit to the beneficiary. Default is the unpaid portion of a
+promised success payment.
+
+Every financial transfer has a payer and a payee, and every real resource cost
+has an explicit bearer:
+
+- `upfront_payment`: optional unconditional transfer from beneficiary to
+  operator (zero in the baseline; used in the shirking probe).
+- `failure_side_payment`: optional outside transfer from an external
+  counterparty to the operator on failure (zero in the baseline; used in the
+  adverse-exposure probe).
+- `financing_cost` and `liability_cost`: real resource costs borne by the
+  operator (zero in the baseline; transfer penalties would be modeled as
+  explicit bilateral transfers rather than real resource loss).
+- `other_real_cost`: real resource cost borne by the beneficiary, such as
+  metering or verification (zero in the baseline).
 
 ```text
 operator expected payoff
@@ -105,21 +124,26 @@ operator expected payoff
   - expected liability cost
 
 realized operator payoff
-  = success payment - action cost
+  = success payment + upfront payment + failure side payment * (1 - S)
+  - action cost - financing cost - liability cost
 
 beneficiary payoff
-  = V S - deposited funding + failure refund
+  = V S - deposited funding + failure refund - upfront payment - other real cost
 
 treasury payoff
   = deposited funding - success payment - failure refund
 
+counterparty payoff
+  = -failure side payment * (1 - S)
+
 social surplus
-  = V S - real action cost - other real resource costs.
+  = V S - real action cost - financing cost - liability cost - other real cost.
 ```
 
-Therefore beneficiary, operator, and treasury realized payoffs sum to social
-surplus. The success reward is a transfer and is not subtracted again.
-Forecasts and promises never enter a resource constraint as income.
+Therefore beneficiary, operator, treasury, and counterparty realized payoffs
+sum identically to social surplus. Every financial transfer cancels once and is
+never subtracted from welfare again. Forecasts and promises never enter a
+resource constraint as income.
 
 ## Policies and welfare
 

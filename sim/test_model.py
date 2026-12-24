@@ -94,6 +94,45 @@ class AccountingTests(unittest.TestCase):
         self.assertEqual(accounts.treasury_default, 5.0)
         self.assertTrue(reconciles(accounts))
 
+    def test_transfers_cancel_and_other_real_costs_reconcile(self) -> None:
+        for success in (False, True):
+            with self.subTest(success=success):
+                base = settle(
+                    success=success,
+                    value=20.0,
+                    promised_reward=20.0,
+                    deposit=20.0,
+                    effort=2.0,
+                )
+                with_transfers = settle(
+                    success=success,
+                    value=20.0,
+                    promised_reward=20.0,
+                    deposit=20.0,
+                    effort=2.0,
+                    upfront_payment=3.0,
+                    failure_side_payment=25.0,
+                )
+                with_real_costs = settle(
+                    success=success,
+                    value=20.0,
+                    promised_reward=20.0,
+                    deposit=20.0,
+                    effort=2.0,
+                    financing_cost=0.5,
+                    liability_cost=0.25,
+                    other_real_cost=1.25,
+                )
+                self.assertTrue(reconciles(with_transfers))
+                self.assertTrue(reconciles(with_real_costs))
+                self.assertAlmostEqual(
+                    with_transfers.social_surplus, base.social_surplus
+                )
+                self.assertAlmostEqual(
+                    with_real_costs.social_surplus,
+                    base.social_surplus - 2.0,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

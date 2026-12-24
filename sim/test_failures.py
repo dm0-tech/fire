@@ -20,6 +20,36 @@ class FailureProbeTests(unittest.TestCase):
         for name, probe in probes.items():
             with self.subTest(name=name):
                 self.assertTrue(probe["failure_visible"])
+                if "all_accounts_reconciled" in probe:
+                    self.assertTrue(probe["all_accounts_reconciled"])
+
+    def test_probe_countermodel_mechanisms(self) -> None:
+        probes = run_failure_probes(draws=1_000)
+        shirking = probes["strategic_shirking"]
+        self.assertGreater(
+            shirking["upfront_contract_shirk_operator_profit"],
+            shirking["upfront_contract_perform_operator_profit"],
+        )
+        self.assertLess(
+            shirking["outcome_contract_shirk_operator_profit"],
+            shirking["outcome_contract_perform_operator_profit"],
+        )
+
+        quote = probes["quote_manipulation"]
+        self.assertEqual(quote["optimism_incentivized_quote"], 1.0)
+        self.assertAlmostEqual(quote["proper_brier_quote"], 0.2, delta=0.03)
+
+        delay = probes["delay"]
+        self.assertEqual(delay["myopic_window1_reward_effort"], 0.0)
+        self.assertGreater(delay["lag_spanning_window1_effort"], 0.0)
+        self.assertEqual(
+            delay["myopic_window1_success_frequency"],
+            delay["lag_spanning_window1_success_frequency"],
+        )
+        self.assertGreater(
+            delay["lag_spanning_window2_success_frequency"],
+            delay["myopic_window2_success_frequency"],
+        )
 
 
 if __name__ == "__main__":

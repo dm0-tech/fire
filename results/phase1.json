@@ -5,21 +5,64 @@
       "analytic_effort": 0.0,
       "case": "zero",
       "grid_effort": 0.0,
+      "reward": 1.0,
       "success_probability": 0.19999999999999996
     },
     {
       "absolute_error": 1.4907005954079011e-05,
       "analytic_effort": 2.302585092994046,
-      "case": "interior",
+      "case": "interior_aligned",
       "grid_effort": 2.3026,
+      "reward": 20.0,
       "success_probability": 0.95
+    },
+    {
+      "absolute_error": 1.2087565899765451e-05,
+      "analytic_effort": 1.6094379124341003,
+      "case": "interior_underprovision",
+      "grid_effort": 1.60945,
+      "reward": 10.0,
+      "success_probability": 0.9
     },
     {
       "absolute_error": 0.0,
       "analytic_effort": 0.5,
       "case": "capacity",
       "grid_effort": 0.5,
+      "reward": 20.0,
       "success_probability": 0.5147754722298932
+    }
+  ],
+  "beneficiary_participation": [
+    {
+      "beneficiary_net_gain_over_none": -4.015499999999999,
+      "beneficiary_payoff_contract": 0.0,
+      "beneficiary_payoff_none": 4.015499999999999,
+      "beneficiary_prefers_contract": false,
+      "operator_rent": 16.22741127776022,
+      "p0": 0.2,
+      "private_planner_effort_gap": 0.0,
+      "reward": 20.0
+    },
+    {
+      "beneficiary_net_gain_over_none": -10.015,
+      "beneficiary_payoff_contract": 0.0,
+      "beneficiary_payoff_none": 10.015,
+      "beneficiary_prefers_contract": false,
+      "operator_rent": 16.697414907005953,
+      "p0": 0.5,
+      "private_planner_effort_gap": 0.0,
+      "reward": 20.0
+    },
+    {
+      "beneficiary_net_gain_over_none": -16.0065,
+      "beneficiary_payoff_contract": 0.0,
+      "beneficiary_payoff_none": 16.0065,
+      "beneficiary_prefers_contract": false,
+      "operator_rent": 17.61370563888011,
+      "p0": 0.8,
+      "private_planner_effort_gap": 0.0,
+      "reward": 20.0
     }
   ],
   "causal_checks": [
@@ -29,6 +72,7 @@
       "exact_probability_gap": 0.75,
       "observed_success_gap": 0.748975,
       "p0": 0.2,
+      "reward": 20.0,
       "within_predeclared_tolerance": true
     },
     {
@@ -37,6 +81,7 @@
       "exact_probability_gap": 0.24430355293715378,
       "observed_success_gap": 0.24329999999999996,
       "p0": 0.2,
+      "reward": 20.0,
       "within_predeclared_tolerance": true
     },
     {
@@ -45,6 +90,7 @@
       "exact_probability_gap": 0.44999999999999996,
       "observed_success_gap": 0.44899999999999995,
       "p0": 0.5,
+      "reward": 20.0,
       "within_predeclared_tolerance": true
     },
     {
@@ -53,6 +99,7 @@
       "exact_probability_gap": 0.13393972058572112,
       "observed_success_gap": 0.13322500000000004,
       "p0": 0.5,
+      "reward": 20.0,
       "within_predeclared_tolerance": true
     },
     {
@@ -61,6 +108,7 @@
       "exact_probability_gap": 0.1499999999999999,
       "observed_success_gap": 0.14942500000000003,
       "p0": 0.8,
+      "reward": 20.0,
       "within_predeclared_tolerance": true
     },
     {
@@ -69,37 +117,54 @@
       "exact_probability_gap": 0.023575888234288467,
       "observed_success_gap": 0.022649999999999948,
       "p0": 0.8,
+      "reward": 20.0,
       "within_predeclared_tolerance": true
     }
   ],
   "failure_probes": {
     "adverse_exposure": {
+      "all_accounts_reconciled": true,
       "chosen_effort": 0.0,
       "expected_payoff_at_zero": 24.0,
       "failure_payment": 25.0,
-      "failure_visible": true
+      "failure_visible": true,
+      "mean_counterparty_payoff": -20.0,
+      "mean_operator_payoff": 24.0,
+      "mean_social_surplus": 4.0
     },
     "capacity_exhaustion": {
       "action_capacity": 0.5,
+      "all_accounts_reconciled": true,
       "attained_probability": 0.5147754722298932,
       "chosen_effort": 0.5,
       "failure_visible": true,
+      "realized_success_frequency": 0.505,
       "reliability_target": 0.95
     },
     "commitment_failure": {
+      "all_accounts_reconciled": true,
       "effort_after_withdrawal": 0.0,
       "effort_with_escrow": 2.772588722239781,
       "failure_visible": true,
       "forecast_with_escrow": 0.95,
+      "mean_social_surplus_after_withdrawal": 4.0,
+      "mean_social_surplus_with_escrow": 16.299411277760218,
       "no_response_forecast": 0.2
     },
     "delay": {
-      "chosen_current_effort": 0.0,
-      "current_window_effectiveness": 0.0,
-      "failure_visible": true
+      "all_accounts_reconciled": true,
+      "failure_visible": true,
+      "lag_spanning_window1_effort": 2.772588722239781,
+      "lag_spanning_window1_success_frequency": 0.2,
+      "lag_spanning_window2_success_frequency": 0.9498,
+      "myopic_window1_reward_effort": 0.0,
+      "myopic_window1_success_frequency": 0.2,
+      "myopic_window2_success_frequency": 0.1996
     },
     "funding_and_participation": {
+      "all_accounts_reconciled": true,
       "capital_limited_effort": 0.5,
+      "capital_limited_mean_social_surplus": 9.6,
       "deposit": 15.0,
       "failure_visible": true,
       "hypothetical_success_default": 5.0,
@@ -109,30 +174,44 @@
       "working_capital": 0.5
     },
     "ineffective_action": {
+      "all_accounts_reconciled": true,
       "baseline_probability": 0.2,
       "chosen_effort": 0.0,
       "failure_visible": true,
       "forced_effort": 2.0,
-      "forced_effort_probability": 0.19999999999999996
+      "forced_effort_probability": 0.19999999999999996,
+      "mean_social_surplus_forced_effort": 2.0,
+      "mean_social_surplus_zero_effort": 4.0
     },
     "quote_manipulation": {
-      "failure_visible": true,
-      "physical_probability_after": 0.19999999999999996,
-      "physical_probability_before": 0.19999999999999996,
-      "reported_quote_after": 0.9,
-      "reported_quote_before": 0.3
-    },
-    "strategic_shirking": {
       "committed_policy_forecast": 0.19999999999999996,
       "failure_visible": true,
+      "no_response_forecast": 0.19999999999999996,
+      "optimism_incentivized_quote": 1.0,
+      "proper_brier_quote": 0.2,
+      "realized_physical_success_frequency": 0.2
+    },
+    "strategic_shirking": {
+      "all_accounts_reconciled": true,
+      "committed_policy_forecast": 0.19999999999999996,
+      "failure_visible": true,
+      "outcome_contract_perform_operator_profit": 16.299411277760218,
+      "outcome_contract_shirk_operator_profit": 4.0,
       "performed_effort": 0.0,
       "promised_action_forecast": 0.95,
-      "promised_effort": 2.772588722239781
+      "promised_effort": 2.772588722239781,
+      "realized_success_when_performing": 0.9536,
+      "realized_success_when_shirking": 0.2,
+      "upfront_contract_perform_operator_profit": 0.0,
+      "upfront_contract_shirk_operator_profit": 2.772588722239781,
+      "upfront_contract_social_surplus_loss": 12.299411277760218
     }
   },
   "hypothesis_checks": {
+    "aligned_reward_matches_planner_but_fails_beneficiary_participation": true,
     "all_causal_gaps_within_tolerance": true,
     "treasury_defaults_are_zero": true,
+    "underprovision_reward_shows_effort_gap_and_partial_beneficiary_gain": true,
     "worsening_baseline_induces_weakly_more_effort": true
   },
   "summaries": {
@@ -162,6 +241,11 @@
           "max_seed_mean": 0.95,
           "mean": 0.95,
           "min_seed_mean": 0.95
+        },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
         },
         "effective_effort": {
           "max_seed_mean": 2.772588722239781,
@@ -290,6 +374,11 @@
           "mean": 0.7056964470628462,
           "min_seed_mean": 0.7056964470628462
         },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
+        },
         "effective_effort": {
           "max_seed_mean": 1.0,
           "mean": 1.0,
@@ -417,6 +506,11 @@
           "mean": 0.19999999999999996,
           "min_seed_mean": 0.19999999999999996
         },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
+        },
         "effective_effort": {
           "max_seed_mean": 0.0,
           "mean": 0.0,
@@ -543,6 +637,11 @@
           "max_seed_mean": 0.95,
           "mean": 0.95,
           "min_seed_mean": 0.95
+        },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
         },
         "effective_effort": {
           "max_seed_mean": 2.772588722239781,
@@ -673,6 +772,11 @@
           "mean": 0.95,
           "min_seed_mean": 0.95
         },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
+        },
         "effective_effort": {
           "max_seed_mean": 2.302585092994046,
           "mean": 2.302585092994046,
@@ -799,6 +903,11 @@
           "max_seed_mean": 0.8160602794142788,
           "mean": 0.8160602794142788,
           "min_seed_mean": 0.8160602794142788
+        },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
         },
         "effective_effort": {
           "max_seed_mean": 1.0,
@@ -927,6 +1036,11 @@
           "mean": 0.5,
           "min_seed_mean": 0.5
         },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
+        },
         "effective_effort": {
           "max_seed_mean": 0.0,
           "mean": 0.0,
@@ -1053,6 +1167,11 @@
           "max_seed_mean": 0.95,
           "mean": 0.95,
           "min_seed_mean": 0.95
+        },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
         },
         "effective_effort": {
           "max_seed_mean": 2.302585092994046,
@@ -1183,6 +1302,11 @@
           "mean": 0.95,
           "min_seed_mean": 0.95
         },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
+        },
         "effective_effort": {
           "max_seed_mean": 1.3862943611198904,
           "mean": 1.3862943611198904,
@@ -1309,6 +1433,11 @@
           "max_seed_mean": 0.9264241117657115,
           "mean": 0.9264241117657115,
           "min_seed_mean": 0.9264241117657115
+        },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
         },
         "effective_effort": {
           "max_seed_mean": 1.0,
@@ -1437,6 +1566,11 @@
           "mean": 0.8,
           "min_seed_mean": 0.8
         },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
+        },
         "effective_effort": {
           "max_seed_mean": 0.0,
           "mean": 0.0,
@@ -1564,6 +1698,11 @@
           "mean": 0.95,
           "min_seed_mean": 0.95
         },
+        "counterparty_payoff": {
+          "max_seed_mean": 0.0,
+          "mean": 0.0,
+          "min_seed_mean": 0.0
+        },
         "effective_effort": {
           "max_seed_mean": 1.3862943611198904,
           "mean": 1.3862943611198904,
@@ -1688,6 +1827,1690 @@
       701,
       809
     ],
+    "underprovision_reward": 10.0,
     "value": 20.0
+  },
+  "underprovision_regime": {
+    "beneficiary_participation": [
+      {
+        "beneficiary_net_gain_over_none": 4.989500000000001,
+        "beneficiary_payoff_contract": 9.005,
+        "beneficiary_payoff_none": 4.015499999999999,
+        "beneficiary_prefers_contract": true,
+        "operator_rent": 6.920558458320164,
+        "p0": 0.2,
+        "private_planner_effort_gap": -0.6931471805599454,
+        "reward": 10.0
+      },
+      {
+        "beneficiary_net_gain_over_none": -1.0099999999999998,
+        "beneficiary_payoff_contract": 9.005,
+        "beneficiary_payoff_none": 10.015,
+        "beneficiary_prefers_contract": false,
+        "operator_rent": 7.3905620875658995,
+        "p0": 0.5,
+        "private_planner_effort_gap": -0.6931471805599456,
+        "reward": 10.0
+      },
+      {
+        "beneficiary_net_gain_over_none": -7.001499999999998,
+        "beneficiary_payoff_contract": 9.005,
+        "beneficiary_payoff_none": 16.0065,
+        "beneficiary_prefers_contract": false,
+        "operator_rent": 8.306852819440055,
+        "p0": 0.8,
+        "private_planner_effort_gap": -0.6931471805599453,
+        "reward": 10.0
+      }
+    ],
+    "causal_checks": [
+      {
+        "absolute_error": 0.00027500000000013625,
+        "comparator": "none",
+        "exact_probability_gap": 0.7000000000000001,
+        "observed_success_gap": 0.6997249999999999,
+        "p0": 0.2,
+        "reward": 10.0,
+        "within_predeclared_tolerance": true
+      },
+      {
+        "absolute_error": 0.00025355293715390026,
+        "comparator": "fixed",
+        "exact_probability_gap": 0.19430355293715385,
+        "observed_success_gap": 0.19404999999999994,
+        "p0": 0.2,
+        "reward": 10.0,
+        "within_predeclared_tolerance": true
+      },
+      {
+        "absolute_error": 0.0002500000000000835,
+        "comparator": "none",
+        "exact_probability_gap": 0.4,
+        "observed_success_gap": 0.39974999999999994,
+        "p0": 0.5,
+        "reward": 10.0,
+        "within_predeclared_tolerance": true
+      },
+      {
+        "absolute_error": 3.527941427883263e-05,
+        "comparator": "fixed",
+        "exact_probability_gap": 0.08393972058572119,
+        "observed_success_gap": 0.08397500000000002,
+        "p0": 0.5,
+        "reward": 10.0,
+        "within_predeclared_tolerance": true
+      },
+      {
+        "absolute_error": 0.00017500000000003624,
+        "comparator": "none",
+        "exact_probability_gap": 0.09999999999999998,
+        "observed_success_gap": 0.10017500000000001,
+        "p0": 0.8,
+        "reward": 10.0,
+        "within_predeclared_tolerance": true
+      },
+      {
+        "absolute_error": 0.00017588823428860145,
+        "comparator": "fixed",
+        "exact_probability_gap": -0.026424111765711467,
+        "observed_success_gap": -0.026600000000000068,
+        "p0": 0.8,
+        "reward": 10.0,
+        "within_predeclared_tolerance": true
+      }
+    ],
+    "reward": 10.0,
+    "summaries": {
+      "0.2": {
+        "contract": {
+          "action_forecast": {
+            "max_seed_mean": 0.9,
+            "mean": 0.9,
+            "min_seed_mean": 0.9
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 10.0,
+            "mean": 10.0,
+            "min_seed_mean": 10.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 9.082,
+            "mean": 9.005,
+            "min_seed_mean": 8.888
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 19.082,
+            "mean": 19.005,
+            "min_seed_mean": 18.888
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.9,
+            "mean": 0.9,
+            "min_seed_mean": 0.9
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 2.0794415416798357,
+            "mean": 2.0794415416798357,
+            "min_seed_mean": 2.0794415416798357
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.19999999999999996,
+            "mean": 0.19999999999999996,
+            "min_seed_mean": 0.19999999999999996
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": 6.920558458320164,
+            "mean": 6.920558458320164,
+            "min_seed_mean": 6.920558458320164
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": 7.002558458320164,
+            "mean": 6.925558458320164,
+            "min_seed_mean": 6.808558458320164
+          },
+          "operator_receipts": {
+            "max_seed_mean": 9.082,
+            "mean": 9.005,
+            "min_seed_mean": 8.888
+          },
+          "operator_rent": {
+            "max_seed_mean": 6.920558458320164,
+            "mean": 6.920558458320164,
+            "min_seed_mean": 6.920558458320164
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": -0.6931471805599454,
+            "mean": -0.6931471805599454,
+            "min_seed_mean": -0.6931471805599454
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 2.0794415416798357,
+            "mean": 2.0794415416798357,
+            "min_seed_mean": 2.0794415416798357
+          },
+          "real_resource_use": {
+            "max_seed_mean": 2.0794415416798357,
+            "mean": 2.0794415416798357,
+            "min_seed_mean": 2.0794415416798357
+          },
+          "social_surplus": {
+            "max_seed_mean": 16.084558458320164,
+            "mean": 15.930558458320165,
+            "min_seed_mean": 15.696558458320165
+          },
+          "social_value": {
+            "max_seed_mean": 18.164,
+            "mean": 18.01,
+            "min_seed_mean": 17.776
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.9082,
+            "mean": 0.9005,
+            "min_seed_mean": 0.8888
+          },
+          "treasury_assets": {
+            "max_seed_mean": 10.0,
+            "mean": 10.0,
+            "min_seed_mean": 10.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 10.0,
+            "mean": 10.0,
+            "min_seed_mean": 10.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 9.082,
+            "mean": 9.005,
+            "min_seed_mean": 8.888
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 1.112,
+            "mean": 0.995,
+            "min_seed_mean": 0.918
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 2.0794415416798357,
+            "mean": 2.0794415416798357,
+            "min_seed_mean": 2.0794415416798357
+          }
+        },
+        "fixed": {
+          "action_forecast": {
+            "max_seed_mean": 0.7056964470628462,
+            "mean": 0.7056964470628462,
+            "min_seed_mean": 0.7056964470628462
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 14.284,
+            "mean": 14.129,
+            "min_seed_mean": 13.888
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 14.284,
+            "mean": 14.129,
+            "min_seed_mean": 13.888
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.7056964470628462,
+            "mean": 0.7056964470628462,
+            "min_seed_mean": 0.7056964470628462
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.19999999999999996,
+            "mean": 0.19999999999999996,
+            "min_seed_mean": 0.19999999999999996
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": -1.0,
+            "mean": -1.0,
+            "min_seed_mean": -1.0
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": -1.0,
+            "mean": -1.0,
+            "min_seed_mean": -1.0
+          },
+          "operator_receipts": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_rent": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": -1.7725887222397811,
+            "mean": -1.7725887222397811,
+            "min_seed_mean": -1.7725887222397811
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          },
+          "real_resource_use": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          },
+          "social_surplus": {
+            "max_seed_mean": 13.284,
+            "mean": 13.129,
+            "min_seed_mean": 12.888
+          },
+          "social_value": {
+            "max_seed_mean": 14.284,
+            "mean": 14.129,
+            "min_seed_mean": 13.888
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.7142,
+            "mean": 0.70645,
+            "min_seed_mean": 0.6944
+          },
+          "treasury_assets": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          }
+        },
+        "none": {
+          "action_forecast": {
+            "max_seed_mean": 0.19999999999999996,
+            "mean": 0.19999999999999996,
+            "min_seed_mean": 0.19999999999999996
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 4.136,
+            "mean": 4.015499999999999,
+            "min_seed_mean": 3.872
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 4.136,
+            "mean": 4.015499999999999,
+            "min_seed_mean": 3.872
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.19999999999999996,
+            "mean": 0.19999999999999996,
+            "min_seed_mean": 0.19999999999999996
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.19999999999999996,
+            "mean": 0.19999999999999996,
+            "min_seed_mean": 0.19999999999999996
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_receipts": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_rent": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": -2.772588722239781,
+            "mean": -2.772588722239781,
+            "min_seed_mean": -2.772588722239781
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "real_resource_use": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "social_surplus": {
+            "max_seed_mean": 4.136,
+            "mean": 4.015499999999999,
+            "min_seed_mean": 3.872
+          },
+          "social_value": {
+            "max_seed_mean": 4.136,
+            "mean": 4.015499999999999,
+            "min_seed_mean": 3.872
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.2068,
+            "mean": 0.200775,
+            "min_seed_mean": 0.1936
+          },
+          "treasury_assets": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          }
+        },
+        "planner": {
+          "action_forecast": {
+            "max_seed_mean": 0.95,
+            "mean": 0.95,
+            "min_seed_mean": 0.95
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 19.144,
+            "mean": 18.995,
+            "min_seed_mean": 18.8
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 19.144,
+            "mean": 18.995,
+            "min_seed_mean": 18.8
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.95,
+            "mean": 0.95,
+            "min_seed_mean": 0.95
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 2.772588722239781,
+            "mean": 2.772588722239781,
+            "min_seed_mean": 2.772588722239781
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.19999999999999996,
+            "mean": 0.19999999999999996,
+            "min_seed_mean": 0.19999999999999996
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": -2.772588722239781,
+            "mean": -2.772588722239781,
+            "min_seed_mean": -2.772588722239781
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": -2.772588722239781,
+            "mean": -2.772588722239781,
+            "min_seed_mean": -2.772588722239781
+          },
+          "operator_receipts": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_rent": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 2.772588722239781,
+            "mean": 2.772588722239781,
+            "min_seed_mean": 2.772588722239781
+          },
+          "real_resource_use": {
+            "max_seed_mean": 2.772588722239781,
+            "mean": 2.772588722239781,
+            "min_seed_mean": 2.772588722239781
+          },
+          "social_surplus": {
+            "max_seed_mean": 16.37141127776022,
+            "mean": 16.22241127776022,
+            "min_seed_mean": 16.02741127776022
+          },
+          "social_value": {
+            "max_seed_mean": 19.144,
+            "mean": 18.995,
+            "min_seed_mean": 18.8
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.9572,
+            "mean": 0.94975,
+            "min_seed_mean": 0.94
+          },
+          "treasury_assets": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 2.772588722239781,
+            "mean": 2.772588722239781,
+            "min_seed_mean": 2.772588722239781
+          }
+        }
+      },
+      "0.5": {
+        "contract": {
+          "action_forecast": {
+            "max_seed_mean": 0.9,
+            "mean": 0.9,
+            "min_seed_mean": 0.9
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 10.0,
+            "mean": 10.0,
+            "min_seed_mean": 10.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 9.082,
+            "mean": 9.005,
+            "min_seed_mean": 8.888
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 19.082,
+            "mean": 19.005,
+            "min_seed_mean": 18.888
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.9,
+            "mean": 0.9,
+            "min_seed_mean": 0.9
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 1.6094379124341003,
+            "mean": 1.6094379124341003,
+            "min_seed_mean": 1.6094379124341003
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.5,
+            "mean": 0.5,
+            "min_seed_mean": 0.5
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": 7.3905620875658995,
+            "mean": 7.3905620875658995,
+            "min_seed_mean": 7.3905620875658995
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": 7.4725620875659,
+            "mean": 7.3955620875659,
+            "min_seed_mean": 7.2785620875659
+          },
+          "operator_receipts": {
+            "max_seed_mean": 9.082,
+            "mean": 9.005,
+            "min_seed_mean": 8.888
+          },
+          "operator_rent": {
+            "max_seed_mean": 7.3905620875658995,
+            "mean": 7.3905620875658995,
+            "min_seed_mean": 7.3905620875658995
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": -0.6931471805599456,
+            "mean": -0.6931471805599456,
+            "min_seed_mean": -0.6931471805599456
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 1.6094379124341003,
+            "mean": 1.6094379124341003,
+            "min_seed_mean": 1.6094379124341003
+          },
+          "real_resource_use": {
+            "max_seed_mean": 1.6094379124341003,
+            "mean": 1.6094379124341003,
+            "min_seed_mean": 1.6094379124341003
+          },
+          "social_surplus": {
+            "max_seed_mean": 16.5545620875659,
+            "mean": 16.4005620875659,
+            "min_seed_mean": 16.1665620875659
+          },
+          "social_value": {
+            "max_seed_mean": 18.164,
+            "mean": 18.01,
+            "min_seed_mean": 17.776
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.9082,
+            "mean": 0.9005,
+            "min_seed_mean": 0.8888
+          },
+          "treasury_assets": {
+            "max_seed_mean": 10.0,
+            "mean": 10.0,
+            "min_seed_mean": 10.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 10.0,
+            "mean": 10.0,
+            "min_seed_mean": 10.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 9.082,
+            "mean": 9.005,
+            "min_seed_mean": 8.888
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 1.112,
+            "mean": 0.995,
+            "min_seed_mean": 0.918
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 1.6094379124341003,
+            "mean": 1.6094379124341003,
+            "min_seed_mean": 1.6094379124341003
+          }
+        },
+        "fixed": {
+          "action_forecast": {
+            "max_seed_mean": 0.8160602794142788,
+            "mean": 0.8160602794142788,
+            "min_seed_mean": 0.8160602794142788
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 16.5,
+            "mean": 16.3305,
+            "min_seed_mean": 16.184
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 16.5,
+            "mean": 16.3305,
+            "min_seed_mean": 16.184
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.8160602794142788,
+            "mean": 0.8160602794142788,
+            "min_seed_mean": 0.8160602794142788
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.5,
+            "mean": 0.5,
+            "min_seed_mean": 0.5
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": -1.0,
+            "mean": -1.0,
+            "min_seed_mean": -1.0
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": -1.0,
+            "mean": -1.0,
+            "min_seed_mean": -1.0
+          },
+          "operator_receipts": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_rent": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": -1.302585092994046,
+            "mean": -1.302585092994046,
+            "min_seed_mean": -1.302585092994046
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          },
+          "real_resource_use": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          },
+          "social_surplus": {
+            "max_seed_mean": 15.5,
+            "mean": 15.3305,
+            "min_seed_mean": 15.184
+          },
+          "social_value": {
+            "max_seed_mean": 16.5,
+            "mean": 16.3305,
+            "min_seed_mean": 16.184
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.825,
+            "mean": 0.816525,
+            "min_seed_mean": 0.8092
+          },
+          "treasury_assets": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          }
+        },
+        "none": {
+          "action_forecast": {
+            "max_seed_mean": 0.5,
+            "mean": 0.5,
+            "min_seed_mean": 0.5
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 10.18,
+            "mean": 10.015,
+            "min_seed_mean": 9.804
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 10.18,
+            "mean": 10.015,
+            "min_seed_mean": 9.804
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.5,
+            "mean": 0.5,
+            "min_seed_mean": 0.5
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.5,
+            "mean": 0.5,
+            "min_seed_mean": 0.5
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_receipts": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_rent": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": -2.302585092994046,
+            "mean": -2.302585092994046,
+            "min_seed_mean": -2.302585092994046
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "real_resource_use": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "social_surplus": {
+            "max_seed_mean": 10.18,
+            "mean": 10.015,
+            "min_seed_mean": 9.804
+          },
+          "social_value": {
+            "max_seed_mean": 10.18,
+            "mean": 10.015,
+            "min_seed_mean": 9.804
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.509,
+            "mean": 0.50075,
+            "min_seed_mean": 0.4902
+          },
+          "treasury_assets": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          }
+        },
+        "planner": {
+          "action_forecast": {
+            "max_seed_mean": 0.95,
+            "mean": 0.95,
+            "min_seed_mean": 0.95
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 19.144,
+            "mean": 18.995,
+            "min_seed_mean": 18.8
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 19.144,
+            "mean": 18.995,
+            "min_seed_mean": 18.8
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.95,
+            "mean": 0.95,
+            "min_seed_mean": 0.95
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 2.302585092994046,
+            "mean": 2.302585092994046,
+            "min_seed_mean": 2.302585092994046
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.5,
+            "mean": 0.5,
+            "min_seed_mean": 0.5
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": -2.302585092994046,
+            "mean": -2.302585092994046,
+            "min_seed_mean": -2.302585092994046
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": -2.302585092994046,
+            "mean": -2.302585092994046,
+            "min_seed_mean": -2.302585092994046
+          },
+          "operator_receipts": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_rent": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 2.302585092994046,
+            "mean": 2.302585092994046,
+            "min_seed_mean": 2.302585092994046
+          },
+          "real_resource_use": {
+            "max_seed_mean": 2.302585092994046,
+            "mean": 2.302585092994046,
+            "min_seed_mean": 2.302585092994046
+          },
+          "social_surplus": {
+            "max_seed_mean": 16.84141490700595,
+            "mean": 16.692414907005954,
+            "min_seed_mean": 16.497414907005954
+          },
+          "social_value": {
+            "max_seed_mean": 19.144,
+            "mean": 18.995,
+            "min_seed_mean": 18.8
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.9572,
+            "mean": 0.94975,
+            "min_seed_mean": 0.94
+          },
+          "treasury_assets": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 2.302585092994046,
+            "mean": 2.302585092994046,
+            "min_seed_mean": 2.302585092994046
+          }
+        }
+      },
+      "0.8": {
+        "contract": {
+          "action_forecast": {
+            "max_seed_mean": 0.9,
+            "mean": 0.9,
+            "min_seed_mean": 0.9
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 10.0,
+            "mean": 10.0,
+            "min_seed_mean": 10.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 9.082,
+            "mean": 9.005,
+            "min_seed_mean": 8.888
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 19.082,
+            "mean": 19.005,
+            "min_seed_mean": 18.888
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.9,
+            "mean": 0.9,
+            "min_seed_mean": 0.9
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 0.6931471805599451,
+            "mean": 0.6931471805599451,
+            "min_seed_mean": 0.6931471805599451
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.8,
+            "mean": 0.8,
+            "min_seed_mean": 0.8
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": 8.306852819440055,
+            "mean": 8.306852819440055,
+            "min_seed_mean": 8.306852819440055
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": 8.388852819440054,
+            "mean": 8.311852819440054,
+            "min_seed_mean": 8.194852819440055
+          },
+          "operator_receipts": {
+            "max_seed_mean": 9.082,
+            "mean": 9.005,
+            "min_seed_mean": 8.888
+          },
+          "operator_rent": {
+            "max_seed_mean": 8.306852819440055,
+            "mean": 8.306852819440055,
+            "min_seed_mean": 8.306852819440055
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": -0.6931471805599453,
+            "mean": -0.6931471805599453,
+            "min_seed_mean": -0.6931471805599453
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 0.6931471805599451,
+            "mean": 0.6931471805599451,
+            "min_seed_mean": 0.6931471805599451
+          },
+          "real_resource_use": {
+            "max_seed_mean": 0.6931471805599451,
+            "mean": 0.6931471805599451,
+            "min_seed_mean": 0.6931471805599451
+          },
+          "social_surplus": {
+            "max_seed_mean": 17.470852819440058,
+            "mean": 17.316852819440058,
+            "min_seed_mean": 17.082852819440056
+          },
+          "social_value": {
+            "max_seed_mean": 18.164,
+            "mean": 18.01,
+            "min_seed_mean": 17.776
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.9082,
+            "mean": 0.9005,
+            "min_seed_mean": 0.8888
+          },
+          "treasury_assets": {
+            "max_seed_mean": 10.0,
+            "mean": 10.0,
+            "min_seed_mean": 10.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 10.0,
+            "mean": 10.0,
+            "min_seed_mean": 10.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 9.082,
+            "mean": 9.005,
+            "min_seed_mean": 8.888
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 1.112,
+            "mean": 0.995,
+            "min_seed_mean": 0.918
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 0.6931471805599451,
+            "mean": 0.6931471805599451,
+            "min_seed_mean": 0.6931471805599451
+          }
+        },
+        "fixed": {
+          "action_forecast": {
+            "max_seed_mean": 0.9264241117657115,
+            "mean": 0.9264241117657115,
+            "min_seed_mean": 0.9264241117657115
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 18.72,
+            "mean": 18.541999999999998,
+            "min_seed_mean": 18.372
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 18.72,
+            "mean": 18.541999999999998,
+            "min_seed_mean": 18.372
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.9264241117657115,
+            "mean": 0.9264241117657115,
+            "min_seed_mean": 0.9264241117657115
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.8,
+            "mean": 0.8,
+            "min_seed_mean": 0.8
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": -1.0,
+            "mean": -1.0,
+            "min_seed_mean": -1.0
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": -1.0,
+            "mean": -1.0,
+            "min_seed_mean": -1.0
+          },
+          "operator_receipts": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_rent": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": -0.38629436111989035,
+            "mean": -0.38629436111989035,
+            "min_seed_mean": -0.38629436111989035
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          },
+          "real_resource_use": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          },
+          "social_surplus": {
+            "max_seed_mean": 17.72,
+            "mean": 17.541999999999998,
+            "min_seed_mean": 17.372
+          },
+          "social_value": {
+            "max_seed_mean": 18.72,
+            "mean": 18.541999999999998,
+            "min_seed_mean": 18.372
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.936,
+            "mean": 0.9271,
+            "min_seed_mean": 0.9186
+          },
+          "treasury_assets": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 1.0,
+            "mean": 1.0,
+            "min_seed_mean": 1.0
+          }
+        },
+        "none": {
+          "action_forecast": {
+            "max_seed_mean": 0.8,
+            "mean": 0.8,
+            "min_seed_mean": 0.8
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 16.156,
+            "mean": 16.0065,
+            "min_seed_mean": 15.852
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 16.156,
+            "mean": 16.0065,
+            "min_seed_mean": 15.852
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.8,
+            "mean": 0.8,
+            "min_seed_mean": 0.8
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.8,
+            "mean": 0.8,
+            "min_seed_mean": 0.8
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_receipts": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_rent": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": -1.3862943611198904,
+            "mean": -1.3862943611198904,
+            "min_seed_mean": -1.3862943611198904
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "real_resource_use": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "social_surplus": {
+            "max_seed_mean": 16.156,
+            "mean": 16.0065,
+            "min_seed_mean": 15.852
+          },
+          "social_value": {
+            "max_seed_mean": 16.156,
+            "mean": 16.0065,
+            "min_seed_mean": 15.852
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.8078,
+            "mean": 0.800325,
+            "min_seed_mean": 0.7926
+          },
+          "treasury_assets": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          }
+        },
+        "planner": {
+          "action_forecast": {
+            "max_seed_mean": 0.95,
+            "mean": 0.95,
+            "min_seed_mean": 0.95
+          },
+          "beneficiary_funding": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "beneficiary_payoff": {
+            "max_seed_mean": 19.144,
+            "mean": 18.995,
+            "min_seed_mean": 18.8
+          },
+          "beneficiary_residual_value": {
+            "max_seed_mean": 19.144,
+            "mean": 18.995,
+            "min_seed_mean": 18.8
+          },
+          "committed_policy_forecast": {
+            "max_seed_mean": 0.95,
+            "mean": 0.95,
+            "min_seed_mean": 0.95
+          },
+          "counterparty_payoff": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "effective_effort": {
+            "max_seed_mean": 1.3862943611198904,
+            "mean": 1.3862943611198904,
+            "min_seed_mean": 1.3862943611198904
+          },
+          "no_response_forecast": {
+            "max_seed_mean": 0.8,
+            "mean": 0.8,
+            "min_seed_mean": 0.8
+          },
+          "operator_expected_liability_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_expected_profit": {
+            "max_seed_mean": -1.3862943611198904,
+            "mean": -1.3862943611198904,
+            "min_seed_mean": -1.3862943611198904
+          },
+          "operator_financing_cost": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_profit": {
+            "max_seed_mean": -1.3862943611198904,
+            "mean": -1.3862943611198904,
+            "min_seed_mean": -1.3862943611198904
+          },
+          "operator_receipts": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "operator_rent": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "private_planner_effort_gap": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "real_effort_cost": {
+            "max_seed_mean": 1.3862943611198904,
+            "mean": 1.3862943611198904,
+            "min_seed_mean": 1.3862943611198904
+          },
+          "real_resource_use": {
+            "max_seed_mean": 1.3862943611198904,
+            "mean": 1.3862943611198904,
+            "min_seed_mean": 1.3862943611198904
+          },
+          "social_surplus": {
+            "max_seed_mean": 17.757705638880108,
+            "mean": 17.608705638880107,
+            "min_seed_mean": 17.413705638880106
+          },
+          "social_value": {
+            "max_seed_mean": 19.144,
+            "mean": 18.995,
+            "min_seed_mean": 18.8
+          },
+          "success_frequency": {
+            "max_seed_mean": 0.9572,
+            "mean": 0.94975,
+            "min_seed_mean": 0.94
+          },
+          "treasury_assets": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_defaults": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_liabilities": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_payments": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "treasury_refunds": {
+            "max_seed_mean": 0.0,
+            "mean": 0.0,
+            "min_seed_mean": 0.0
+          },
+          "working_capital_requirement": {
+            "max_seed_mean": 1.3862943611198904,
+            "mean": 1.3862943611198904,
+            "min_seed_mean": 1.3862943611198904
+          }
+        }
+      }
+    }
   }
 }

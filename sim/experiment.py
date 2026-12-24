@@ -15,7 +15,8 @@ from sim.policies import PolicyResult, evaluate_policies
 def analytic_checks() -> list[dict[str, float | str]]:
     cases = (
         ("zero", 1.0, 0.2, 1.0, 5.0),
-        ("interior", 20.0, 0.5, 1.0, 5.0),
+        ("interior_aligned", 20.0, 0.5, 1.0, 5.0),
+        ("interior_underprovision", 10.0, 0.5, 1.0, 5.0),
         ("capacity", 20.0, 0.2, 1.0, 0.5),
     )
     checks: list[dict[str, float | str]] = []
@@ -25,6 +26,7 @@ def analytic_checks() -> list[dict[str, float | str]]:
         checks.append(
             {
                 "case": name,
+                "reward": reward,
                 "analytic_effort": analytic,
                 "grid_effort": numerical,
                 "absolute_error": abs(analytic - numerical),
@@ -55,6 +57,7 @@ def _metrics(result: PolicyResult, planner_effort: float) -> dict[str, float]:
         "beneficiary_funding": account.beneficiary_funding,
         "beneficiary_residual_value": account.beneficiary_residual_value,
         "beneficiary_payoff": account.beneficiary_payoff,
+        "counterparty_payoff": account.counterparty_payoff,
         "treasury_assets": account.treasury_cash_before,
         "treasury_liabilities": account.escrow_liability_before,
         "treasury_payments": account.treasury_payment,
@@ -83,14 +86,16 @@ def _interval(values: list[float]) -> dict[str, float]:
     }
 
 
-def run_experiment(
+def _run_reward_regime(
     *,
-    baselines: tuple[float, ...] = config.BASELINES,
-    seeds: tuple[int, ...] = config.SEEDS,
-    draws_per_seed: int = config.DRAWS_PER_SEED,
+    reward: float,
+    baselines: tuple[float, ...],
+    seeds: tuple[int, ...],
+    draws_per_seed: int,
 ) -> dict[str, object]:
     summaries: dict[str, dict[str, dict[str, dict[str, float]]]] = {}
-    causal_checks: list[dict[str, float | bool]] = []
+    causal_checks: list[dict[str, float | bool | str]] = []
+    beneficiary_participation: list[dict[str, float | bool]] = []
 
     for p0 in baselines:
         seed_means: dict[str, list[dict[str, float]]] = {
@@ -106,7 +111,7 @@ def run_experiment(
                     shock=randomizer.random(),
                     p0=p0,
                     value=config.VALUE,
-                    reward=config.REWARD,
+                    reward=reward,
                     kappa=config.KAPPA,
                     action_capacity=config.ACTION_CAPACITY,
                     fixed_effort=config.FIXED_EFFORT,
@@ -136,6 +141,7 @@ def run_experiment(
             )
             causal_checks.append(
                 {
+                    "reward": reward,
                     "p0": p0,
                     "comparator": comparator,
                     "observed_success_gap": observed,
@@ -147,6 +153,24 @@ def run_experiment(
                 }
             )
 
+        contract_payoff = baseline_summary["contract"]["beneficiary_payoff"]["mean"]
+        none_payoff = baseline_summary["none"]["beneficiary_payoff"]["mean"]
+        net_gain = contract_payoff - none_payoff
+        beneficiary_participation.append(
+            {
+                "reward": reward,
+                "p0": p0,
+                "beneficiary_payoff_contract": contract_payoff,
+                "beneficiary_payoff_none": none_payoff,
+                "beneficiary_net_gain_over_none": net_gain,
+                "beneficiary_prefers_contract": net_gain > 0.0,
+                "operator_rent": baseline_summary["contract"]["operator_rent"]["mean"],
+                "private_planner_effort_gap": (
+                    baseline_summary["contract"]["private_planner_effort_gap"]["mean"]
+                ),
+            }
+        )
+
     contract_efforts = [
         summaries[str(p0)]["contract"]["effective_effort"]["mean"]
         for p0 in baselines
@@ -156,9 +180,71 @@ def run_experiment(
         for earlier, later in zip(contract_efforts, contract_efforts[1:])
     )
     return {
+        "reward": reward,
+        "summaries": summaries,
+        "causal_checks": causal_checks,
+        "beneficiary_participation": beneficiary_participation,
+        "worsening_baseline_induces_weakly_more_effort": worsening_induces_more,
+        "all_causal_gaps_within_tolerance": all(
+            bool(check["within_predeclared_tolerance"])
+            for check in causal_checks
+        ),
+        "treasury_defaults_are_zero": all(
+            summaries[str(p0)]["contract"]["treasury_defaults"]["mean"] == 0.0
+            for p0 in baselines
+        ),
+    }
+
+
+def run_experiment(
+    *,
+    baselines: tuple[float, ...] = config.BASELINES,
+    seeds: tuple[int, ...] = config.SEEDS,
+    draws_per_seed: int = config.DRAWS_PER_SEED,
+) -> dict[str, object]:
+    aligned = _run_reward_regime(
+        reward=config.REWARD,
+        baselines=baselines,
+        seeds=seeds,
+        draws_per_seed=draws_per_seed,
+    )
+    underprovision = _run_reward_regime(
+        reward=config.UNDERPROVISION_REWARD,
+        baselines=baselines,
+        seeds=seeds,
+        draws_per_seed=draws_per_seed,
+    )
+
+    aligned_participation = aligned["beneficiary_participation"]
+    under_participation = underprovision["beneficiary_participation"]
+    assert isinstance(aligned_participation, list)
+    assert isinstance(under_participation, list)
+
+    aligned_matches_planner_fails_beneficiary = all(
+        abs(float(row["private_planner_effort_gap"])) <= 1e-12
+        and float(row["beneficiary_net_gain_over_none"]) < 0.0
+        for row in aligned_participation
+    )
+    underprovision_tradeoff = (
+        all(
+            float(row["private_planner_effort_gap"]) < 0.0
+            for row in under_participation
+        )
+        and any(
+            bool(row["beneficiary_prefers_contract"])
+            for row in under_participation
+        )
+        and any(
+            not bool(row["beneficiary_prefers_contract"])
+            for row in under_participation
+        )
+    )
+
+    return {
         "toy_parameters": {
             "value": config.VALUE,
             "reward": config.REWARD,
+            "underprovision_reward": config.UNDERPROVISION_REWARD,
             "kappa": config.KAPPA,
             "action_capacity": config.ACTION_CAPACITY,
             "fixed_effort": config.FIXED_EFFORT,
@@ -167,17 +253,37 @@ def run_experiment(
             "draws_per_seed": draws_per_seed,
         },
         "analytic_checks": analytic_checks(),
-        "summaries": summaries,
-        "causal_checks": causal_checks,
+        "summaries": aligned["summaries"],
+        "causal_checks": aligned["causal_checks"],
+        "beneficiary_participation": aligned_participation,
+        "underprovision_regime": {
+            "reward": underprovision["reward"],
+            "summaries": underprovision["summaries"],
+            "causal_checks": underprovision["causal_checks"],
+            "beneficiary_participation": under_participation,
+        },
         "hypothesis_checks": {
-            "worsening_baseline_induces_weakly_more_effort": worsening_induces_more,
-            "all_causal_gaps_within_tolerance": all(
-                bool(check["within_predeclared_tolerance"])
-                for check in causal_checks
+            "worsening_baseline_induces_weakly_more_effort": (
+                bool(aligned["worsening_baseline_induces_weakly_more_effort"])
+                and bool(
+                    underprovision[
+                        "worsening_baseline_induces_weakly_more_effort"
+                    ]
+                )
             ),
-            "treasury_defaults_are_zero": all(
-                summaries[str(p0)]["contract"]["treasury_defaults"]["mean"] == 0.0
-                for p0 in baselines
+            "all_causal_gaps_within_tolerance": (
+                bool(aligned["all_causal_gaps_within_tolerance"])
+                and bool(underprovision["all_causal_gaps_within_tolerance"])
+            ),
+            "treasury_defaults_are_zero": (
+                bool(aligned["treasury_defaults_are_zero"])
+                and bool(underprovision["treasury_defaults_are_zero"])
+            ),
+            "aligned_reward_matches_planner_but_fails_beneficiary_participation": (
+                aligned_matches_planner_fails_beneficiary
+            ),
+            "underprovision_reward_shows_effort_gap_and_partial_beneficiary_gain": (
+                underprovision_tradeoff
             ),
         },
     }
