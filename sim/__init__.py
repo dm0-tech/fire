@@ -1,0 +1,1 @@
+"""Funded-protection toy model."""
