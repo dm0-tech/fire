@@ -51,18 +51,20 @@ is rationed first by `A_max` and then by available working capital. Settlement
 amounts are denominated in units of an outside asset held by the treasury.
 
 Timing is: publish state and terms; escrow the full reward `B`; accept or
-reject; choose and pay for effort; realize the shock and meter service; pay `B`
-on success or refund it to the beneficiary on failure.
+reject (if the contract includes an entry fee `F`, the operator pays `F` to the
+beneficiary on acceptance); choose and pay for effort; realize the shock and
+meter service; pay `B` on success or refund it to the beneficiary on failure.
 
 ## Choice
 
-With zero baseline financing and liability costs, the operator solves
+With zero baseline financing and liability costs and an optional upfront entry
+fee `F >= 0`, the operator solves
 
 ```text
-max( B p(a) - a ) for 0 <= a <= A_max.
+max( B p(a) - F - a ) for 0 <= a <= A_max.
 ```
 
-Its choice is
+Because `F` does not depend on `a`, the effort choice is unchanged:
 
 ```text
 a* = min(A_max, max(0, log(B kappa (1 - p0)) / kappa)).
@@ -71,18 +73,34 @@ a* = min(A_max, max(0, log(B kappa (1 - p0)) / kappa)).
 For `kappa = 0`, action is ineffective and the optimum is zero. At an interior
 optimum, `p(a*) = 1 - 1/(B kappa)`.
 
-The planner replaces `B` with service value `V`. Thus `B = V` aligns marginal
-conditions in this baseline, but it does not procure effort at minimum rent or
-satisfy voluntary beneficiary participation: operator rent is `B p(a*) - a*`
-above the zero outside option and includes the reward attributable to baseline
-success, leaving the beneficiary with payoff `0` in both states when `B = V`,
-strictly below the `V p0` expected payoff of no intervention. Lowering `B`
-below `V` creates a trade-off between private under-provision (`a*(B) < a*(V)`)
-and positive beneficiary payoff `(V - B) p(a*)`.
+The planner replaces `B` with service value `V`. Under a pure outcome bonus
+(`F = 0`), `B = V` aligns marginal conditions in this baseline, but it does not
+procure effort at minimum rent or satisfy voluntary beneficiary participation:
+operator rent is `B p(a*) - a*` above the zero outside option and includes the
+reward attributable to baseline success, leaving the beneficiary with payoff `0`
+in both states when `B = V`, strictly below the `V p0` expected payoff of no
+intervention. Lowering `B` below `V` creates a trade-off between private
+under-provision (`a*(B) < a*(V)`) and positive beneficiary payoff
+`(V - B) p(a*)`.
 
-Acceptance requires maximized expected payoff to meet the outside option.
-Working capital restricts feasible paid effort even if physical capacity is
-larger.
+Adding a baseline-priced entry fee `F = B p0` (equivalent to buying `B` YES
+claims at the no-response baseline price `p0`) removes baseline-success rent
+without changing the marginal effort condition:
+
+- Expected operator rent drops from `B p(a*) - a*` to the incremental surplus
+  `B (p(a*) - p0) - a*`, which decreases as baseline reliability improves.
+- Beneficiary expected payoff becomes `(V - B) p(a*) + B p0 = V p0 + (V - B)(p(a*) - p0)`.
+  At `B = V`, beneficiary payoff is identically `V p0` in both states (weak
+  participation in expectation with zero outcome variance); at `0 < B < V` with
+  `p(a*) > p0`, both parties strictly gain in expectation over no intervention.
+- In exchange, the operator's upfront working-capital requirement rises from
+  `a` to `F + a`, and failure exposes the operator to a realized loss of
+  `-(F + a)`.
+
+Acceptance requires solvent escrow (`deposit >= B`), sufficient working capital
+to cover `F`, and nonnegative maximized expected payoff over feasible effort
+`0 <= a <= min(A_max, working_capital - F)`. Working capital restricts feasible
+paid effort even if physical capacity is larger.
 
 ## Forecast semantics
 
@@ -105,6 +123,8 @@ promised success payment.
 Every financial transfer has a payer and a payee, and every real resource cost
 has an explicit bearer:
 
+- `entry_fee`: optional upfront transfer from operator to beneficiary on
+  acceptance (zero in the pure-bonus arm; `B p0` in the two-part arm).
 - `upfront_payment`: optional unconditional transfer from beneficiary to
   operator (zero in the baseline; used in the shirking probe).
 - `failure_side_payment`: optional outside transfer from an external
@@ -119,22 +139,26 @@ has an explicit bearer:
 ```text
 operator expected payoff
   = expected financial receipts
+  - entry fee
   - action cost
   - financing cost
   - expected liability cost
 
 realized operator payoff
   = success payment + upfront payment + failure side payment * (1 - S)
-  - action cost - financing cost - liability cost
+  - entry fee - action cost - financing cost - liability cost
 
 beneficiary payoff
-  = V S - deposited funding + failure refund - upfront payment - other real cost
+  = V S + entry fee - deposited funding + failure refund - upfront payment - other real cost
 
 treasury payoff
   = deposited funding - success payment - failure refund
 
 counterparty payoff
   = -failure side payment * (1 - S)
+
+working capital requirement
+  = entry fee + action cost
 
 social surplus
   = V S - real action cost - financing cost - liability cost - other real cost.
@@ -148,7 +172,8 @@ resource constraint as income.
 ## Policies and welfare
 
 The experiment compares no intervention, fixed effort independent of `p0`, the
-operator's contract choice, and the full-information planner. Welfare is total
-service value minus real resource costs. Distributional results, operator
-rent, participation, treasury solvency, and the private-planner effort gap are
-reported separately.
+pure-bonus contract (`F = 0`), the two-part contract with baseline-priced entry
+fee (`F = B p0`), and the full-information planner. Welfare is total service
+value minus real resource costs. Distributional results, operator rent,
+participation, working-capital requirements, downside failure losses, treasury
+solvency, and the private-planner effort gap are reported separately.

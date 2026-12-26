@@ -13,6 +13,15 @@ def success_probability(p0: float, effort: float, kappa: float) -> float:
     return 1.0 - (1.0 - p0) * math.exp(-kappa * effort)
 
 
+def baseline_entry_fee(reward: float, p0: float) -> float:
+    """Entry fee equal to the expected reward under no-response baseline p0."""
+    if reward < 0.0:
+        raise ValueError("reward must be nonnegative")
+    if not 0.0 < p0 < 1.0:
+        raise ValueError("p0 must be strictly between zero and one")
+    return reward * p0
+
+
 def expected_operator_payoff(
     reward: float,
     p0: float,
@@ -21,10 +30,13 @@ def expected_operator_payoff(
     financing_cost: float = 0.0,
     expected_liability_cost: float = 0.0,
     failure_exposure: float = 0.0,
+    entry_fee: float = 0.0,
 ) -> float:
+    if entry_fee < 0.0:
+        raise ValueError("entry_fee must be nonnegative")
     probability = success_probability(p0, effort, kappa)
     receipts = reward * probability + failure_exposure * (1.0 - probability)
-    return receipts - effort - financing_cost - expected_liability_cost
+    return receipts - entry_fee - effort - financing_cost - expected_liability_cost
 
 
 def optimal_effort(
@@ -52,6 +64,7 @@ def grid_optimal_effort(
     kappa: float,
     action_capacity: float,
     failure_exposure: float = 0.0,
+    entry_fee: float = 0.0,
     steps: int = 100_000,
 ) -> float:
     """Independent transparent grid check of the closed-form choice."""
@@ -62,7 +75,12 @@ def grid_optimal_effort(
     for index in range(steps + 1):
         effort = action_capacity * index / steps
         payoff = expected_operator_payoff(
-            reward, p0, effort, kappa, failure_exposure=failure_exposure
+            reward,
+            p0,
+            effort,
+            kappa,
+            failure_exposure=failure_exposure,
+            entry_fee=entry_fee,
         )
         if payoff > best_payoff:
             best_payoff = payoff

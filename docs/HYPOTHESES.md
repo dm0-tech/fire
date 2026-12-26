@@ -28,13 +28,22 @@ number below is a toy assumption, not an engineering estimate.
    operator rent absorbs all surplus and leaves the beneficiary with payoff `0`,
    strictly worse than no intervention (`V p0`).
 5. With `B = 10 < V = 20`, private effort falls strictly below planner effort
-   (`gap < 0`, under-provision), while the beneficiary strictly gains over no
-   intervention when baseline reliability is poor (`p0 = 0.2`) and still loses
-   when baseline reliability is high (`p0 = 0.5, 0.8`).
-6. Full escrow produces no treasury default and all financial transfers (escrow
-   payments, refunds, upfront transfers, and outside side bets) cancel exactly
-   in social surplus across all four actors, while every real resource cost has
-   an explicit bearer.
+   (`gap < 0`, under-provision), while under the pure-bonus contract the
+   beneficiary strictly gains over no intervention when baseline reliability is
+   poor (`p0 = 0.2`) and still loses when baseline reliability is high
+   (`p0 = 0.5, 0.8`).
+6. Adding a baseline-priced entry fee `F = B p0` (`two_part` arm) leaves
+   optimal effort invariant and removes baseline-success rent: at `B = V = 20`,
+   the beneficiary receives `V p0` deterministically in every state (zero
+   variance, weak participation in expectation) while operator rent falls by
+   `F` to pure incremental surplus; at `B = 10 < V = 20`, both beneficiary and
+   operator strictly gain over no intervention at every baseline
+   (`p0 = 0.2, 0.5, 0.8`), at the cost of higher working capital `F + a*` and
+   downside failure loss `-(F + a*)`.
+7. Full escrow produces no treasury default and all financial transfers (escrow
+   payments, refunds, entry fees, upfront transfers, and outside side bets)
+   cancel exactly in social surplus across all four actors, while every real
+   resource cost has an explicit bearer.
 
 ## Refutation threshold
 

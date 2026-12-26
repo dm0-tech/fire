@@ -8,7 +8,12 @@ import statistics
 
 from sim import config
 from sim.accounts import Accounts, reconciles, settle
-from sim.model import expected_operator_payoff, optimal_effort, success_probability
+from sim.model import (
+    baseline_entry_fee,
+    expected_operator_payoff,
+    optimal_effort,
+    success_probability,
+)
 from sim.oracle import forecasts
 from sim.policies import evaluate_policies
 
@@ -87,6 +92,9 @@ def run_failure_probes(
     upfront_shirk_accounts: list[Accounts] = []
     outcome_perform_accounts: list[Accounts] = []
     outcome_shirk_accounts: list[Accounts] = []
+    two_part_entry_fee = baseline_entry_fee(config.REWARD, p0)
+    two_part_perform_accounts: list[Accounts] = []
+    two_part_shirk_accounts: list[Accounts] = []
     for u in shocks:
         s_perform = u < p_promised
         s_shirk = u < p_shirk
@@ -128,11 +136,33 @@ def run_failure_probes(
                 effort=0.0,
             )
         )
+        two_part_perform_accounts.append(
+            settle(
+                success=s_perform,
+                value=config.VALUE,
+                promised_reward=config.REWARD,
+                deposit=config.REWARD,
+                effort=promised_effort,
+                entry_fee=two_part_entry_fee,
+            )
+        )
+        two_part_shirk_accounts.append(
+            settle(
+                success=s_shirk,
+                value=config.VALUE,
+                promised_reward=config.REWARD,
+                deposit=config.REWARD,
+                effort=0.0,
+                entry_fee=two_part_entry_fee,
+            )
+        )
     shirking_reconciled = _require_reconciled(
         upfront_perform_accounts
         + upfront_shirk_accounts
         + outcome_perform_accounts
-        + outcome_shirk_accounts,
+        + outcome_shirk_accounts
+        + two_part_perform_accounts
+        + two_part_shirk_accounts,
         "strategic_shirking",
     )
     upfront_perform_profit = _mean(
@@ -146,6 +176,12 @@ def run_failure_probes(
     )
     outcome_shirk_profit = _mean(
         [a.operator_payoff for a in outcome_shirk_accounts]
+    )
+    two_part_perform_profit = _mean(
+        [a.operator_payoff for a in two_part_perform_accounts]
+    )
+    two_part_shirk_profit = _mean(
+        [a.operator_payoff for a in two_part_shirk_accounts]
     )
     shirk_realized_success = _mean(
         [float(u < p_shirk) for u in shocks]
@@ -309,7 +345,7 @@ def run_failure_probes(
 
     # 8. Funding and participation stress
     insolvent_deposit = config.REWARD - 5.0
-    insolvent_offer = evaluate_policies(
+    insolvent_policies = evaluate_policies(
         shock=0.0,
         p0=p0,
         value=config.VALUE,
@@ -318,7 +354,9 @@ def run_failure_probes(
         action_capacity=config.ACTION_CAPACITY,
         fixed_effort=config.FIXED_EFFORT,
         deposit=insolvent_deposit,
-    )["contract"]
+    )
+    insolvent_offer = insolvent_policies["contract"]
+    insolvent_two_part_offer = insolvent_policies["two_part"]
     hypothetical_insolvent_settlement = settle(
         success=True,
         value=config.VALUE,
@@ -328,8 +366,14 @@ def run_failure_probes(
     )
     capital_limited_accounts: list[Accounts] = []
     capital_limited_effort = 0.0
+    two_part_rejected_accounts: list[Accounts] = []
+    two_part_rejected_accepted = True
+    two_part_rationed_wc = 5.0
+    two_part_rationed_accounts: list[Accounts] = []
+    two_part_rationed_effort = 0.0
+    two_part_rationed_accepted = False
     for u in shocks:
-        res = evaluate_policies(
+        low_wc = evaluate_policies(
             shock=u,
             p0=p0,
             value=config.VALUE,
@@ -338,12 +382,37 @@ def run_failure_probes(
             action_capacity=config.ACTION_CAPACITY,
             fixed_effort=config.FIXED_EFFORT,
             working_capital=0.5,
-        )["contract"]
+        )
+        res = low_wc["contract"]
         capital_limited_effort = res.effort
         capital_limited_accounts.append(res.accounts)
+        tp_low = low_wc["two_part"]
+        two_part_rejected_accepted = tp_low.accepted
+        two_part_rejected_accounts.append(tp_low.accounts)
+
+        mid_wc = evaluate_policies(
+            shock=u,
+            p0=p0,
+            value=config.VALUE,
+            reward=config.REWARD,
+            kappa=config.KAPPA,
+            action_capacity=config.ACTION_CAPACITY,
+            fixed_effort=config.FIXED_EFFORT,
+            working_capital=two_part_rationed_wc,
+        )["two_part"]
+        two_part_rationed_accepted = mid_wc.accepted
+        two_part_rationed_effort = mid_wc.effort
+        two_part_rationed_accounts.append(mid_wc.accounts)
+
     funding_reconciled = _require_reconciled(
-        [insolvent_offer.accounts, hypothetical_insolvent_settlement]
-        + capital_limited_accounts,
+        [
+            insolvent_offer.accounts,
+            insolvent_two_part_offer.accounts,
+            hypothetical_insolvent_settlement,
+        ]
+        + capital_limited_accounts
+        + two_part_rejected_accounts
+        + two_part_rationed_accounts,
         "funding_and_participation",
     )
 
@@ -378,6 +447,8 @@ def run_failure_probes(
             "upfront_contract_shirk_operator_profit": upfront_shirk_profit,
             "outcome_contract_perform_operator_profit": outcome_perform_profit,
             "outcome_contract_shirk_operator_profit": outcome_shirk_profit,
+            "two_part_contract_perform_operator_profit": two_part_perform_profit,
+            "two_part_contract_shirk_operator_profit": two_part_shirk_profit,
             "upfront_contract_social_surplus_loss": (
                 _mean([a.social_surplus for a in upfront_perform_accounts])
                 - _mean([a.social_surplus for a in upfront_shirk_accounts])
@@ -388,6 +459,7 @@ def run_failure_probes(
                 < shirking_forecasts.named_action
                 and upfront_shirk_profit > upfront_perform_profit
                 and outcome_shirk_profit < outcome_perform_profit
+                and two_part_shirk_profit < two_part_perform_profit
                 and shirk_realized_success < perform_realized_success
             ),
         },
@@ -488,6 +560,7 @@ def run_failure_probes(
             "promised_reward": config.REWARD,
             "deposit": insolvent_deposit,
             "insolvent_offer_accepted": insolvent_offer.accepted,
+            "insolvent_two_part_offer_accepted": insolvent_two_part_offer.accepted,
             "hypothetical_success_default": (
                 hypothetical_insolvent_settlement.treasury_default
             ),
@@ -497,11 +570,26 @@ def run_failure_probes(
             "capital_limited_mean_social_surplus": _mean(
                 [a.social_surplus for a in capital_limited_accounts]
             ),
+            "two_part_entry_fee": two_part_entry_fee,
+            "two_part_unconstrained_working_capital": (
+                two_part_entry_fee + promised_effort
+            ),
+            "two_part_low_capital_accepted": two_part_rejected_accepted,
+            "two_part_rationed_working_capital": two_part_rationed_wc,
+            "two_part_rationed_accepted": two_part_rationed_accepted,
+            "two_part_rationed_effort": two_part_rationed_effort,
+            "two_part_rationed_mean_social_surplus": _mean(
+                [a.social_surplus for a in two_part_rationed_accounts]
+            ),
             "all_accounts_reconciled": funding_reconciled,
             "failure_visible": (
                 not insolvent_offer.accepted
+                and not insolvent_two_part_offer.accepted
                 and hypothetical_insolvent_settlement.treasury_default > 0.0
                 and capital_limited_effort < promised_effort
+                and not two_part_rejected_accepted
+                and two_part_rationed_accepted
+                and two_part_rationed_effort < promised_effort
             ),
         },
     }

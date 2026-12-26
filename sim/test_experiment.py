@@ -31,6 +31,42 @@ class ExperimentTests(unittest.TestCase):
                 "underprovision_reward_shows_effort_gap_and_partial_beneficiary_gain"
             ]
         )
+        self.assertTrue(
+            checks[
+                "two_part_aligned_matches_planner_and_eliminates_baseline_rent"
+            ]
+        )
+        self.assertTrue(
+            checks[
+                "two_part_underprovision_strictly_benefits_both_parties"
+            ]
+        )
+
+    def test_two_part_regime_checks(self) -> None:
+        aligned = self.results["two_part_participation"]
+        rents = [row["operator_rent"] for row in aligned]
+        self.assertGreater(rents[0], rents[1])
+        self.assertGreater(rents[1], rents[2])
+        for row in aligned:
+            self.assertAlmostEqual(row["private_planner_effort_gap"], 0.0)
+            self.assertAlmostEqual(
+                row["beneficiary_payoff_two_part"], 20.0 * row["p0"]
+            )
+            self.assertAlmostEqual(
+                row["beneficiary_payoff_two_part_min_seed_mean"],
+                row["beneficiary_payoff_two_part_max_seed_mean"],
+            )
+            self.assertAlmostEqual(
+                row["operator_failure_loss"],
+                -row["working_capital_requirement"],
+            )
+
+        under = self.results["underprovision_regime"]["two_part_participation"]
+        for row in under:
+            self.assertLess(row["private_planner_effort_gap"], 0.0)
+            self.assertGreater(row["beneficiary_expected_net_gain_over_none"], 0.0)
+            self.assertGreater(row["beneficiary_net_gain_over_none"], 0.0)
+            self.assertGreater(row["operator_rent"], 0.0)
 
     def test_underprovision_regime_checks(self) -> None:
         regime = self.results["underprovision_regime"]
