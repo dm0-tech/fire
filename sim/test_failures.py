@@ -34,6 +34,21 @@ class FailureProbeTests(unittest.TestCase):
             shirking["outcome_contract_shirk_operator_profit"],
             shirking["outcome_contract_perform_operator_profit"],
         )
+        self.assertLess(
+            shirking["two_part_contract_shirk_operator_profit"],
+            shirking["two_part_contract_perform_operator_profit"],
+        )
+        self.assertAlmostEqual(
+            shirking["two_part_contract_shirk_operator_profit"],
+            0.0,
+            delta=0.6,
+        )
+
+        funding = probes["funding_and_participation"]
+        self.assertFalse(funding["insolvent_two_part_offer_accepted"])
+        self.assertFalse(funding["two_part_low_capital_accepted"])
+        self.assertTrue(funding["two_part_rationed_accepted"])
+        self.assertAlmostEqual(funding["two_part_rationed_effort"], 1.0)
 
         quote = probes["quote_manipulation"]
         self.assertEqual(quote["optimism_incentivized_quote"], 1.0)

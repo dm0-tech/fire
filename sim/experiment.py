@@ -8,25 +8,35 @@ from collections.abc import Iterable
 
 from sim import config
 from sim.accounts import reconciles
-from sim.model import grid_optimal_effort, optimal_effort, success_probability
+from sim.model import (
+    baseline_entry_fee,
+    grid_optimal_effort,
+    optimal_effort,
+    success_probability,
+)
 from sim.policies import PolicyResult, evaluate_policies
 
 
 def analytic_checks() -> list[dict[str, float | str]]:
     cases = (
-        ("zero", 1.0, 0.2, 1.0, 5.0),
-        ("interior_aligned", 20.0, 0.5, 1.0, 5.0),
-        ("interior_underprovision", 10.0, 0.5, 1.0, 5.0),
-        ("capacity", 20.0, 0.2, 1.0, 0.5),
+        ("zero", 1.0, 0.2, 1.0, 5.0, 0.0),
+        ("interior_aligned", 20.0, 0.5, 1.0, 5.0, 0.0),
+        ("interior_aligned_two_part", 20.0, 0.5, 1.0, 5.0, 10.0),
+        ("interior_underprovision", 10.0, 0.5, 1.0, 5.0, 0.0),
+        ("interior_underprovision_two_part", 10.0, 0.5, 1.0, 5.0, 5.0),
+        ("capacity", 20.0, 0.2, 1.0, 0.5, 0.0),
     )
     checks: list[dict[str, float | str]] = []
-    for name, reward, p0, kappa, capacity in cases:
+    for name, reward, p0, kappa, capacity, entry_fee in cases:
         analytic = optimal_effort(reward, p0, kappa, capacity)
-        numerical = grid_optimal_effort(reward, p0, kappa, capacity)
+        numerical = grid_optimal_effort(
+            reward, p0, kappa, capacity, entry_fee=entry_fee
+        )
         checks.append(
             {
                 "case": name,
                 "reward": reward,
+                "entry_fee": entry_fee,
                 "analytic_effort": analytic,
                 "grid_effort": numerical,
                 "absolute_error": abs(analytic - numerical),
@@ -51,6 +61,7 @@ def _metrics(result: PolicyResult, planner_effort: float) -> dict[str, float]:
         "operator_expected_profit": result.expected_operator_profit,
         "operator_rent": result.operator_rent,
         "operator_receipts": account.operator_receipts,
+        "operator_entry_fee": account.operator_entry_fee,
         "operator_financing_cost": account.operator_financing_cost,
         "operator_expected_liability_cost": account.operator_liability_cost,
         "working_capital_requirement": account.working_capital_requirement,
@@ -96,10 +107,12 @@ def _run_reward_regime(
     summaries: dict[str, dict[str, dict[str, dict[str, float]]]] = {}
     causal_checks: list[dict[str, float | bool | str]] = []
     beneficiary_participation: list[dict[str, float | bool]] = []
+    two_part_participation: list[dict[str, float | bool]] = []
 
     for p0 in baselines:
         seed_means: dict[str, list[dict[str, float]]] = {
-            name: [] for name in ("none", "fixed", "contract", "planner")
+            name: []
+            for name in ("none", "fixed", "contract", "two_part", "planner")
         }
         for seed in seeds:
             randomizer = random.Random(seed)
@@ -171,19 +184,64 @@ def _run_reward_regime(
             }
         )
 
+        entry_fee = baseline_entry_fee(reward, p0)
+        two_part_effort = baseline_summary["two_part"]["effective_effort"]["mean"]
+        two_part_prob = baseline_summary["two_part"]["committed_policy_forecast"]["mean"]
+        two_part_ben_payoff = baseline_summary["two_part"]["beneficiary_payoff"]
+        expected_ben_two_part = (config.VALUE - reward) * two_part_prob + entry_fee
+        expected_ben_none = config.VALUE * p0
+        expected_net_gain = expected_ben_two_part - expected_ben_none
+        realized_net_gain = two_part_ben_payoff["mean"] - none_payoff
+        two_part_wc = baseline_summary["two_part"]["working_capital_requirement"]["mean"]
+        two_part_participation.append(
+            {
+                "reward": reward,
+                "p0": p0,
+                "entry_fee": entry_fee,
+                "beneficiary_payoff_two_part": two_part_ben_payoff["mean"],
+                "beneficiary_payoff_two_part_min_seed_mean": two_part_ben_payoff["min_seed_mean"],
+                "beneficiary_payoff_two_part_max_seed_mean": two_part_ben_payoff["max_seed_mean"],
+                "beneficiary_expected_payoff_two_part": expected_ben_two_part,
+                "beneficiary_expected_payoff_none": expected_ben_none,
+                "beneficiary_expected_net_gain_over_none": expected_net_gain,
+                "beneficiary_payoff_none": none_payoff,
+                "beneficiary_net_gain_over_none": realized_net_gain,
+                "beneficiary_weakly_participates_in_expectation": (
+                    expected_net_gain >= -1e-12
+                ),
+                "beneficiary_strictly_prefers_in_expectation": (
+                    expected_net_gain > 1e-12
+                ),
+                "operator_rent": baseline_summary["two_part"]["operator_rent"]["mean"],
+                "working_capital_requirement": two_part_wc,
+                "operator_failure_loss": -(entry_fee + two_part_effort),
+                "private_planner_effort_gap": (
+                    baseline_summary["two_part"]["private_planner_effort_gap"]["mean"]
+                ),
+            }
+        )
+
     contract_efforts = [
         summaries[str(p0)]["contract"]["effective_effort"]["mean"]
+        for p0 in baselines
+    ]
+    two_part_efforts = [
+        summaries[str(p0)]["two_part"]["effective_effort"]["mean"]
         for p0 in baselines
     ]
     worsening_induces_more = all(
         earlier >= later
         for earlier, later in zip(contract_efforts, contract_efforts[1:])
+    ) and all(
+        earlier >= later
+        for earlier, later in zip(two_part_efforts, two_part_efforts[1:])
     )
     return {
         "reward": reward,
         "summaries": summaries,
         "causal_checks": causal_checks,
         "beneficiary_participation": beneficiary_participation,
+        "two_part_participation": two_part_participation,
         "worsening_baseline_induces_weakly_more_effort": worsening_induces_more,
         "all_causal_gaps_within_tolerance": all(
             bool(check["within_predeclared_tolerance"])
@@ -191,6 +249,7 @@ def _run_reward_regime(
         ),
         "treasury_defaults_are_zero": all(
             summaries[str(p0)]["contract"]["treasury_defaults"]["mean"] == 0.0
+            and summaries[str(p0)]["two_part"]["treasury_defaults"]["mean"] == 0.0
             for p0 in baselines
         ),
     }
@@ -216,9 +275,13 @@ def run_experiment(
     )
 
     aligned_participation = aligned["beneficiary_participation"]
+    aligned_two_part = aligned["two_part_participation"]
     under_participation = underprovision["beneficiary_participation"]
+    under_two_part = underprovision["two_part_participation"]
     assert isinstance(aligned_participation, list)
+    assert isinstance(aligned_two_part, list)
     assert isinstance(under_participation, list)
+    assert isinstance(under_two_part, list)
 
     aligned_matches_planner_fails_beneficiary = all(
         abs(float(row["private_planner_effort_gap"])) <= 1e-12
@@ -239,6 +302,33 @@ def run_experiment(
             for row in under_participation
         )
     )
+    two_part_aligned_eliminates_baseline_rent = all(
+        abs(float(tp["private_planner_effort_gap"])) <= 1e-12
+        and abs(
+            float(tp["beneficiary_payoff_two_part"])
+            - float(tp["beneficiary_expected_payoff_none"])
+        )
+        <= 1e-12
+        and abs(
+            float(tp["beneficiary_payoff_two_part_max_seed_mean"])
+            - float(tp["beneficiary_payoff_two_part_min_seed_mean"])
+        )
+        <= 1e-12
+        and abs(
+            float(tp["operator_rent"])
+            - (float(base["operator_rent"]) - float(tp["entry_fee"]))
+        )
+        <= 1e-12
+        and float(tp["operator_rent"]) > 0.0
+        for base, tp in zip(aligned_participation, aligned_two_part)
+    )
+    two_part_underprovision_both_gain = all(
+        float(tp["private_planner_effort_gap"]) < 0.0
+        and float(tp["beneficiary_expected_net_gain_over_none"]) > 0.0
+        and float(tp["beneficiary_net_gain_over_none"]) > 0.0
+        and float(tp["operator_rent"]) > 0.0
+        for tp in under_two_part
+    )
 
     return {
         "toy_parameters": {
@@ -256,11 +346,13 @@ def run_experiment(
         "summaries": aligned["summaries"],
         "causal_checks": aligned["causal_checks"],
         "beneficiary_participation": aligned_participation,
+        "two_part_participation": aligned_two_part,
         "underprovision_regime": {
             "reward": underprovision["reward"],
             "summaries": underprovision["summaries"],
             "causal_checks": underprovision["causal_checks"],
             "beneficiary_participation": under_participation,
+            "two_part_participation": under_two_part,
         },
         "hypothesis_checks": {
             "worsening_baseline_induces_weakly_more_effort": (
@@ -284,6 +376,12 @@ def run_experiment(
             ),
             "underprovision_reward_shows_effort_gap_and_partial_beneficiary_gain": (
                 underprovision_tradeoff
+            ),
+            "two_part_aligned_matches_planner_and_eliminates_baseline_rent": (
+                two_part_aligned_eliminates_baseline_rent
+            ),
+            "two_part_underprovision_strictly_benefits_both_parties": (
+                two_part_underprovision_both_gain
             ),
         },
     }

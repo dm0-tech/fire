@@ -72,3 +72,15 @@ In addition to the marginally aligned `B = V = 20` baseline, the experiment
 evaluates `B = 10 < V = 20` on identical shocks to expose both a nonzero
 private-planner effort gap and voluntary beneficiary participation relative to
 no intervention.
+
+## D12 — Two-part contract with baseline-priced entry fee
+
+Every common-shock run also evaluates a `two_part` arm alongside the pure-bonus
+`contract` arm, charging an upfront operator-to-beneficiary entry fee
+`F = B p0` on acceptance while keeping the full success reward `B` escrowed in
+the treasury. Because `F` is independent of effort, marginal effort choice is
+unchanged, baseline-success rent is eliminated, and operator working-capital
+requirements (`F + a`) and failure-state losses (`-(F + a)`) become explicit.
+Unconstrained baseline runs supply adequate working capital (`A_max + F`), while
+the funding stress probe explicitly tests capital below `F` (rejection) and
+between `F` and `F + a*` (effort rationing).

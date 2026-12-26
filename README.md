@@ -50,12 +50,28 @@ probes. Complete intervals and accounts are in
   exchange, beneficiary mean payoff rose to `9.005`, yielding a strict net gain
   of `+4.990` over `none` when baseline reliability was poor (`p0 = 0.2`), while
   still losing at `p0 = 0.5` (`-1.010`) and `p0 = 0.8` (`-7.002`).
+- **Two-part contract with baseline-priced entry fee (`F = B p0`):** charging
+  an upfront operator-to-beneficiary entry fee equal to baseline expected
+  reward leaves optimal effort and realized success identical to the pure-bonus
+  arm while removing baseline-success rent:
+  - At `B = V = 20` (`F = 4.0, 10.0, 16.0` for `p0 = 0.2, 0.5, 0.8`), private
+    effort still matches the planner (`gap = 0`), beneficiary payoff is
+    identically `V p0` (`4.0, 10.0, 16.0`) in both states with zero variance
+    (weak participation in expectation), and operator rent falls to pure
+    incremental surplus (`12.227, 6.697, 1.614` as `p0` rises).
+  - At `B = 10 < V = 20` (`F = 2.0, 5.0, 8.0`), both parties strictly gain over
+    `none` at every baseline: beneficiary mean payoff is `11.005, 14.005,
+    17.005` (`+7.0, +4.0, +1.0` expected; `+6.990, +3.990, +0.9985` realized)
+    while operator rent remains positive (`4.921, 2.391, 0.307`).
+  - The trade-off is operator capital and downside exposure: at `B = 20`,
+    required working capital rises from `a*` to `F + a*` (`6.773, 12.303,
+    17.386`), and failure produces an operator loss of `-(F + a*)`.
 - **Calibration and solvency:** every observed causal gap across both reward
   regimes was within `0.0011` of its exact model-probability gap (inside the
   predeclared `0.03` threshold). Full escrow produced zero treasury default,
   and all four-actor accounts (`beneficiary`, `operator`, `treasury`, and
-  external `counterparty`) reconciled transfers and real costs without double
-  counting.
+  external `counterparty`) reconciled transfers (including entry fees) and real
+  costs without double counting.
 - **Visible failure probes (all reconciled):**
   - *Ineffective action (`kappa = 0`):* chosen effort is `0.0`; forced spending
     of `2.0` reduces mean social surplus from `4.0` to `2.0` with no success
@@ -64,8 +80,9 @@ probes. Complete intervals and accounts are in
     unconditionally), shirking raises operator mean profit from `0.0` to
     `2.773` while cutting realized success from `0.9536` to `0.20` and costing
     `12.299` in social surplus (even though the promised-action forecast stays
-    `0.95`); by contrast, under the pure outcome-contingent `B = 20` contract,
-    shirking cuts operator mean profit from `16.299` to `4.0`.
+    `0.95`); by contrast, shirking cuts operator mean profit from `16.299` to
+    `4.0` under the pure outcome-contingent `B = 20` contract, and from
+    `12.299` to `0.0` under the two-part `B = 20, F = 4.0` contract.
   - *Quote manipulation:* a reporter paid for optimism reports `1.0` while a
     proper Brier-scored reporter reports `0.2`, with physical success and all
     oracle forecasts unchanged at `0.2`.
@@ -83,8 +100,12 @@ probes. Complete intervals and accounts are in
     20`) induces `2.773` effort and lifts window-2 success to `0.9498` while
     leaving window 1 at `0.20`.
   - *Funding and participation stress:* an underfunded deposit (`15.0 < 20.0`)
-    is rejected (`hypothetical_success_default = 5.0`), and working capital of
-    `0.5` caps effort at `0.5` (mean social surplus `9.6`).
+    is rejected under both pure-bonus and two-part contracts
+    (`hypothetical_success_default = 5.0`). With working capital of `0.5`,
+    pure-bonus effort is capped at `0.5` (mean social surplus `9.6`) while the
+    two-part contract (`F = 4.0`) is rejected outright; with working capital of
+    `5.0` (enough for unconstrained pure-bonus effort `2.773`), two-part effort
+    is rationed to `1.0` (mean social surplus `12.888`).
 
 These findings pass the scoped phase-1 checks under the model assumptions.
 

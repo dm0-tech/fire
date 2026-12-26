@@ -13,9 +13,14 @@ explicit monitoring or incentive design and its real cost.
 
 ### Sponsor participation and commitment
 
-The beneficiary may pay large rent for baseline success and may wish to
-withdraw support after the committed-policy forecast improves. Cost-effective
-procurement and time-consistent commitment remain unresolved.
+Under a pure outcome bonus, the beneficiary pays large rent for baseline
+success and fails voluntary participation whenever `B = V`. A baseline-priced
+entry fee `F = B p0` removes baseline-success rent and restores beneficiary
+participation under risk neutrality, but shifts the binding constraints to
+operator working capital (`F + a`), limited liability / failure-state loss
+absorption (`-(F + a)`), and knowing `p0` accurately before contracting.
+Cost-effective procurement under capital or risk limits and time-consistent
+commitment after the committed-policy forecast improves remain unresolved.
 
 ### Causal information outside the model oracle
 
